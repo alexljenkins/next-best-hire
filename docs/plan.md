@@ -14,7 +14,9 @@ A portfolio demo of recommendation algorithms, told as a job market. Each dot is
 - Happiness is the overlap between the dot's taste and the tower's mix. Each hire shows an emoji and a % in a bubble.
 - The score header shows population happiness and a mark for the best possible happiness with the current towers. The gap is the regret.
 - Eras cycle automatically and by hand. Each era shows its name and 1 line that says what the algorithm does.
-- The VIP spawns at 30 seconds. The header counts down to it. It is gold, 2 to 5 times brighter, cannot be dragged, and its profile reads Alex Jenkins with every trait at max and a score of "must hire".
+- An era change dims the market and announces the new era in the centre, with the algorithm name and 1 sentence that says what it does.
+- Each tower shows, on its outside, how many people go there and how happy they are on average.
+- The VIP spawns at 90 seconds. The header counts down to it. It is gold, 2 to 5 times brighter, cannot be dragged, and its profile reads Alex Jenkins with every trait at max and a score of "must hire".
 - No legend and no CV link.
 
 ## Eras
@@ -42,6 +44,9 @@ Each era runs for 60 seconds and starts with empty algorithm memory, so every er
 - Dots walk back to a central plaza after each job. Dots give the VIP room.
 - The VIP is not hired. Every tower sends a gold pulse to it.
 - A hint line, "click a ring · drag a light", shows until the first click. Alex said no legend, so cut it if it reads as one.
+- The announcement lasts 4.5 seconds and the simulation waits for it, so no part of an era runs unseen. A click or Escape ends it early. A click on the current era's bar restarts the era and announces it again.
+- A tower's stats count the people whose last job was there, and the mean happiness of those jobs. The 3 towers then add up to the main score.
+- A tower's stats sit beyond its queue of applicants. On a screen under 640 px wide, the top tower's stats move to its right side, because the header is above it.
 - Static files only. No build step and no dependencies. `node --test` checks the simulation.
 
 ## Files

@@ -4,7 +4,7 @@
 import { ERAS, learn, newMemory, overlap } from './algos.mjs';
 
 export const ERA_SECONDS = 60;
-export const VIP_SECONDS = 30;
+export const VIP_SECONDS = 90;
 export const VIP = { name: 'Alex Jenkins', taste: [100, 100, 100] };
 
 const JOB_SECONDS = 4.5;
@@ -309,14 +309,20 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
   }
 
   // Happiness is each person's last job. Best is every person at their top tower, as tastes and towers stand now.
+  // Each tower counts the people whose last job was there, so the 3 towers add up to the main score.
   function scores() {
     let happy = 0, hired = 0, best = 0;
+    const towers = sim.towers.map(() => ({ people: 0, happy: 0 }));
     for (const person of sim.people) {
       best += Math.max(...sim.towers.map(tower => overlap(person.taste, tower.mix)));
       if (person.happy === null) continue;
       happy += person.happy;
       hired += 1;
+      const last = towers[person.jobs[0].tower];
+      last.people += 1;
+      last.happy += person.happy;
     }
-    return { happy: hired ? happy / hired : 0, best: best / sim.people.length };
+    for (const tower of towers) tower.happy = tower.people ? tower.happy / tower.people : 0;
+    return { happy: hired ? happy / hired : 0, best: best / sim.people.length, towers };
   }
 }

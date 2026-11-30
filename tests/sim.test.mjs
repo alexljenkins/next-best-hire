@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ERAS, learn, newMemory, overlap, predict } from '../public/algos.mjs';
-import { VIP, VIP_SECONDS, createSim, randomTaste, setTrait, shiftTaste } from '../public/sim.mjs';
+import { ERA_SECONDS, VIP, VIP_SECONDS, createSim, randomTaste, setTrait, shiftTaste } from '../public/sim.mjs';
 
 const sum = mix => mix[0] + mix[1] + mix[2];
 const rngFrom = values => { let i = 0; return () => values[i++ % values.length]; };
@@ -148,10 +148,21 @@ test('the best possible mark follows the towers as they stand now', () => {
 
 test('eras advance by themselves and the VIP arrives on time', () => {
   const sim = createSim({ seed: 6 });
-  for (let frame = 0; frame < (VIP_SECONDS - 1) * 60; frame++) sim.step(1 / 60);
-  assert.equal(sim.vip, null);
-  for (let frame = 0; frame < 2 * 60; frame++) sim.step(1 / 60);
-  assert.equal(sim.vip.name, 'Alex Jenkins');
-  for (let frame = 0; frame < 31 * 60; frame++) sim.step(1 / 60);
+  const run = seconds => { for (let frame = 0; frame < seconds * 60; frame++) sim.step(1 / 60); };
+  run(ERA_SECONDS + 1);
   assert.equal(sim.era, 1);
+  run(VIP_SECONDS - ERA_SECONDS - 2);
+  assert.equal(sim.vip, null);
+  run(2);
+  assert.equal(sim.vip.name, 'Alex Jenkins');
+});
+
+test('the 3 tower stats add up to the main score', () => {
+  const sim = createSim({ seed: 12 });
+  for (let frame = 0; frame < 30 * 60; frame++) sim.step(1 / 60);
+  const { happy, towers } = sim.scores();
+  const people = towers.reduce((total, tower) => total + tower.people, 0);
+  const sum = towers.reduce((total, tower) => total + tower.people * tower.happy, 0);
+  assert.equal(people, sim.people.filter(person => person.happy !== null).length);
+  assert.ok(Math.abs(sum / people - happy) < 1e-9);
 });

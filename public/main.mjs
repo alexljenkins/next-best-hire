@@ -5,6 +5,7 @@ import { createRenderer, mood } from './render.mjs';
 import { ERA_SECONDS, VIP_SECONDS, createSim } from './sim.mjs';
 
 const STEP = 1 / 60;
+const ANNOUNCE_SECONDS = 4.5; // a new era holds the market still for this long
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 
@@ -26,31 +27,52 @@ let pending = null; // a press on a person that is not yet a click or a drag
 let finger = null; // the pointer that pressed first. Other fingers are ignored until it lifts
 let openTower = -1;
 let shownEra = -1;
+let announcing = 0; // seconds left of the era announcement
 const shown = { happy: 0, best: 0 };
 
 // --- Header ---
 
 $('pips').innerHTML = ERAS.map(era => `<button type="button" aria-label="${era.title}"><i></i></button>`).join('');
 const pips = [...$('pips').children];
-pips.forEach((pip, i) => pip.addEventListener('click', () => sim.setEra(i)));
+pips.forEach((pip, i) => pip.addEventListener('click', () => {
+  sim.setEra(i);
+  shownEra = -1; // the current era restarts, so announce it again
+}));
 
+function restart(block, name) {
+  block.classList.remove(name);
+  void block.offsetWidth; // restart the animation
+  block.classList.add(name);
+}
+
+// A new era: the market dims and waits while the centre says which algorithm now runs it.
 function showEra() {
-  const era = ERAS[sim.era];
-  $('kicker').textContent = `Era ${sim.era + 1} of ${ERAS.length} · ${era.algorithm}`;
+  const era = ERAS[sim.era], count = `Era ${sim.era + 1} of ${ERAS.length}`;
+  $('kicker').textContent = `${count} · ${era.algorithm}`;
   $('title').textContent = era.title;
   $('line').textContent = era.line;
-  const block = $('title').parentElement;
-  block.classList.remove('swap');
-  void block.offsetWidth; // restart the animation
-  block.classList.add('swap');
+  $('announceKicker').textContent = count;
+  $('announceTitle').textContent = era.title;
+  $('announceAlgorithm').textContent = era.algorithm;
+  $('announceDetail').textContent = era.detail;
+  closeOffer();
+  announcing = ANNOUNCE_SECONDS;
+  restart(document.body, 'announcing');
   shownEra = sim.era;
 }
 
-function drawHeader(dt) {
+function endAnnounce() {
+  if (announcing <= 0) return;
+  announcing = 0;
+  document.body.classList.remove('announcing');
+  restart($('title').parentElement, 'swap');
+}
+
+function drawHeader(dt, scores) {
   if (shownEra !== sim.era) showEra();
   pips.forEach((pip, i) => { pip.firstChild.style.width = i === sim.era ? `${sim.eraTime / ERA_SECONDS * 100}%` : '0'; });
 
-  const scores = sim.scores(), ease = Math.min(1, dt * 3);
+  const ease = Math.min(1, dt * 3);
   shown.happy += (scores.happy - shown.happy) * ease;
   shown.best += (scores.best - shown.best) * ease;
   $('happy').textContent = Math.round(shown.happy);
@@ -59,7 +81,7 @@ function drawHeader(dt) {
   $('bestValue').textContent = Math.round(shown.best);
 
   const left = Math.max(0, Math.ceil(VIP_SECONDS - sim.time));
-  $('vipText').textContent = sim.vip ? 'VIP in the market' : `VIP in 0:${String(left).padStart(2, '0')}`;
+  $('vipText').textContent = sim.vip ? 'VIP in the market' : `VIP in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   $('vip').classList.toggle('here', Boolean(sim.vip));
 }
 
@@ -186,6 +208,7 @@ stage.addEventListener('pointerdown', event => {
   if (finger !== null) return;
   finger = event.pointerId;
   point(event);
+  endAnnounce();
   closeOffer();
   stage.setPointerCapture(event.pointerId);
   const tower = towerAt(pointer.x, pointer.y);
@@ -232,7 +255,7 @@ stage.addEventListener('pointercancel', event => release(event, false));
 stage.addEventListener('pointerleave', () => { ui.hover = null; ui.hotTower = -1; });
 
 addEventListener('keydown', event => {
-  if (event.key === 'Escape') { closeOffer(); select(null); }
+  if (event.key === 'Escape') { endAnnounce(); closeOffer(); select(null); }
   if (event.target.matches('input')) return;
   if (event.key === 'ArrowRight') sim.setEra(sim.era + 1);
   if (event.key === 'ArrowLeft') sim.setEra(sim.era - 1);
@@ -251,15 +274,21 @@ let last = performance.now(), bank = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  bank += dt;
-  while (bank >= STEP) {
-    if (ui.held) { ui.held.x = pointer.x; ui.held.y = pointer.y; }
-    sim.step(STEP);
-    bank -= STEP;
+  if (announcing > 0) {
+    if (announcing <= dt) endAnnounce();
+    else announcing -= dt;
+  } else {
+    bank += dt;
+    while (bank >= STEP) {
+      if (ui.held) { ui.held.x = pointer.x; ui.held.y = pointer.y; }
+      sim.step(STEP);
+      bank -= STEP;
+    }
   }
   if (ui.held) stage.style.cursor = 'grabbing';
-  renderer.draw(sim, ui, dt);
-  drawHeader(dt);
+  const scores = sim.scores();
+  renderer.draw(sim, ui, dt, scores.towers);
+  drawHeader(dt, scores);
   drawProfile();
   requestAnimationFrame(frame);
 }

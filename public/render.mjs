@@ -147,6 +147,28 @@ export function createRenderer(trailsCanvas, stageCanvas) {
     stage.setLineDash([]);
   }
 
+  // Outside each ring: how many people had their last job there, and how happy it made them.
+  // The top ring has its text above it. On a narrow screen the header is there, so the text moves to the side.
+  function drawStats(sim, stats) {
+    const unit = sim.unit, size = Math.round(Math.max(11, 13 * unit));
+    stage.globalCompositeOperation = 'source-over';
+    stage.textBaseline = 'middle';
+    sim.towers.forEach((tower, i) => {
+      const { people, happy } = stats[i], clear = tower.radius + 46 * unit, gap = size * 0.75;
+      const beside = i === 0 && width < 640;
+      const x = beside ? tower.x + clear : tower.x;
+      const y = beside ? tower.y : i === 0 ? tower.y - clear - gap : tower.y + clear + gap;
+      stage.textAlign = beside ? 'left' : 'center';
+      stage.font = `600 ${size}px ui-sans-serif, system-ui, sans-serif`;
+      stage.fillStyle = '#eef1f8';
+      stage.fillText(`${people} ${people === 1 ? 'person' : 'people'}`, x, y - gap);
+      if (!people) return;
+      stage.font = `500 ${size - 1}px ui-sans-serif, system-ui, sans-serif`;
+      stage.fillStyle = 'rgba(238,241,248,0.62)';
+      stage.fillText(`${mood(happy)} ${Math.round(happy)}% happy`, x, y + gap);
+    });
+  }
+
   function drawBeams(sim, towerColors, dt) {
     stage.globalCompositeOperation = 'lighter';
     stage.lineWidth = 1;
@@ -287,7 +309,7 @@ export function createRenderer(trailsCanvas, stageCanvas) {
     rings = rings.filter(ring => ring.life > 0);
   }
 
-  function draw(sim, ui, dt) {
+  function draw(sim, ui, dt, stats) {
     clock += dt;
     take(sim.events.splice(0), sim);
     const towerColors = sim.towers.map(tower => mixColor(tower.mix));
@@ -298,6 +320,7 @@ export function createRenderer(trailsCanvas, stageCanvas) {
     drawRings(dt);
     drawBeams(sim, towerColors, dt);
     sim.towers.forEach((tower, i) => drawTower(tower, towerColors[i], ui.hotTower === i, sim.unit));
+    drawStats(sim, stats);
     drawPeople(sim, ui);
     if (sim.vip) drawVip(sim, ui);
     drawBubbles(dt);

@@ -21,11 +21,12 @@ There is no build step and there are no dependencies. `public/` is the whole sit
 - **A ring is an offer.** Its 3 arcs show its mix of Pay, Freedom and Purpose. Click a ring to change the mix.
 - **A hire shows a bubble.** Happiness is the share of a person's taste that the job covers.
 - **The score** is the population's happiness in their last jobs. The mark on the bar is the score if every person took their best ring right now. The gap between them is the regret.
+- **The text by each ring** counts the people whose last job was there, and gives their mean happiness. The 3 rings add up to the score.
 - **Drag a light** onto a ring to make that person apply there. The algorithm sees a real application.
 
 ## The 4 eras
 
-Each era runs for 60 seconds and starts with empty algorithm memory, so each one shows its own cold start. Click the bars under the title or press the arrow keys to change era.
+Each era runs for 60 seconds and starts with empty algorithm memory, so each one shows its own cold start. Click the bars under the title or press the arrow keys to change era. Each change dims the market for 4.5 seconds and names the new algorithm in the centre. A click or Escape skips it. The VIP arrives after 90 seconds.
 
 | Era | Algorithm | What it does | What you see |
 |---|---|---|---|

@@ -112,13 +112,22 @@ function gambler(person, { people }, rng) {
   return { pick, explore: known[pick] < Math.max(...known) };
 }
 
+// `line` is the era's motto. `detail` says in 1 plain sentence what the algorithm does.
 export const ERAS = [
   { id: 'popular', algorithm: 'Popularity', title: 'The era of the popular',
-    line: 'Everyone is offered what everyone else already chose.', offer: popular },
+    line: 'Everyone is offered what everyone else already chose.',
+    detail: 'Every person is offered the job that most people took lately, whatever that person wants.',
+    offer: popular },
   { id: 'type', algorithm: 'Content-based filtering', title: 'The era of the type',
-    line: 'You took a job like this once. Here is another.', offer: type },
+    line: 'You took a job like this once. Here is another.',
+    detail: 'Each person is offered the job most like the jobs that person already took.',
+    offer: type },
   { id: 'crowd', algorithm: 'Collaborative filtering', title: 'The era of the crowd',
-    line: 'People like you were happy here.', offer: crowd },
+    line: 'People like you were happy here.',
+    detail: 'Each person is offered the job that people with similar ratings liked most.',
+    offer: crowd },
   { id: 'gambler', algorithm: 'Bandit', title: 'The era of the gambler',
-    line: 'Try the unknown. Keep what works.', offer: gambler },
+    line: 'Try the unknown. Keep what works.',
+    detail: 'Each person is mostly offered the crowd\'s best guess, and sometimes an untested job to learn if it is better.',
+    offer: gambler },
 ];

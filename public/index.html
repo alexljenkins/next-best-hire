@@ -15,7 +15,7 @@
   <canvas id="stage" aria-label="A job market of lights. Each light is a person. Each ring is a job offer."></canvas>
 
   <header class="hud">
-    <section class="era" aria-live="polite">
+    <section class="era">
       <p class="kicker" id="kicker"></p>
       <h1 id="title"></h1>
       <p class="line" id="line"></p>
@@ -32,6 +32,13 @@
       <p class="vip" id="vip"><i></i><span id="vipText"></span></p>
     </section>
   </header>
+
+  <section class="announce" id="announce" aria-live="polite">
+    <p class="kicker" id="announceKicker"></p>
+    <h2 id="announceTitle"></h2>
+    <p class="algorithm" id="announceAlgorithm"></p>
+    <p class="detail" id="announceDetail"></p>
+  </section>
 
   <p class="hint" id="hint">click a ring · drag a light</p>
 
