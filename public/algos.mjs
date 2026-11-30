@@ -112,22 +112,27 @@ function gambler(person, { people }, rng) {
   return { pick, explore: known[pick] < Math.max(...known) };
 }
 
-// `line` is the era's motto. `detail` says in 1 plain sentence what the algorithm does.
+// Each era carries the text of its info panel:
+// what the algorithm does, when it is the best choice, when it is the worst, and its main flaw in practice.
 export const ERAS = [
-  { id: 'popular', algorithm: 'Popularity', title: 'The era of the popular',
-    line: 'Everyone is offered what everyone else already chose.',
+  { id: 'popular', algorithm: 'Popularity', title: 'The era of the popular', offer: popular,
     detail: 'Every person is offered the job that most people took lately, whatever that person wants.',
-    offer: popular },
-  { id: 'type', algorithm: 'Content-based filtering', title: 'The era of the type',
-    line: 'You took a job like this once. Here is another.',
+    best: 'You know nothing about a person. Shops use it for new visitors and trending lists.',
+    worst: 'Tastes differ a lot. Everyone gets the same offer, made for someone else.',
+    flaw: 'It feeds itself. A shown offer gets hires, and hires get it shown again.' },
+  { id: 'type', algorithm: 'Content-based filtering', title: 'The era of the type', offer: type,
     detail: 'Each person is offered the job most like the jobs that person already took.',
-    offer: type },
-  { id: 'crowd', algorithm: 'Collaborative filtering', title: 'The era of the crowd',
-    line: 'People like you were happy here.',
+    best: 'Offers have good descriptions. It needs no other people, so it suits new or rare offers.',
+    worst: 'History does not show taste. Here the first random job decides every later offer.',
+    flaw: 'It reads "took it" as "liked it" and never offers anything new. People stay in a bubble.' },
+  { id: 'crowd', algorithm: 'Collaborative filtering', title: 'The era of the crowd', offer: crowd,
     detail: 'Each person is offered the job that people with similar ratings liked most.',
-    offer: crowd },
-  { id: 'gambler', algorithm: 'Bandit', title: 'The era of the gambler',
-    line: 'Try the unknown. Keep what works.',
-    detail: 'Each person is mostly offered the crowd\'s best guess, and sometimes an untested job to learn if it is better.',
-    offer: gambler },
+    best: 'Many people leave ratings. It needs no offer descriptions, so large shops run on it.',
+    worst: 'A person or an offer is new. With no ratings, the first offer is a guess.',
+    flaw: 'Ratings go out of date. Change a job offer and its old fans still come for a while.' },
+  { id: 'gambler', algorithm: 'Bandit', title: 'The era of the gambler', offer: gambler,
+    detail: 'Each person mostly gets the crowd\'s best guess, and sometimes an untested job to learn from.',
+    best: 'Things change often: new offers, short promos, moving tastes. It keeps testing, so it adapts.',
+    worst: 'The best offer is known and stable. Then every test costs happiness and finds nothing.',
+    flaw: 'Each test gives a real person a worse job. Too few miss a change. Too many waste people.' },
 ];

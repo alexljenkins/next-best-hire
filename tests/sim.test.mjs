@@ -125,6 +125,7 @@ test('a person dropped on a tower is hired there and the algorithm learns it', (
   for (let frame = 0; frame < 60; frame++) sim.step(1 / 60);
   assert.equal(person.jobs[0].tower, 2);
   assert.equal(person.memory.ratings[2], person.jobs[0].rating);
+  assert.deepEqual(person.jobs[0].mix, sim.towers[2].mix, 'a job keeps the mix it had');
 });
 
 test('an era change clears what the algorithm knows and keeps what people feel', () => {

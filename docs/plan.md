@@ -14,10 +14,13 @@ A portfolio demo of recommendation algorithms, told as a job market. Each dot is
 - Happiness is the overlap between the dot's taste and the tower's mix. Each hire shows an emoji and a % in a bubble.
 - The score header shows population happiness and a mark for the best possible happiness with the current towers. The gap is the regret.
 - Eras cycle automatically and by hand. Each era shows its name and 1 line that says what the algorithm does.
-- An era change dims the market and announces the new era in the centre, with the algorithm name and 1 sentence that says what it does.
+- An era change dims the market and announces the new era in the centre, with the algorithm name and 1 sentence that says what it does. The market waits until the player clicks anywhere.
+- An info panel under the era title replaces the old motto. It gives 4 labelled facts: how the algorithm works, when it is best, when it is worst, and its main flaw in practice.
+- The first time era 1 runs, 3 soft hints show 1 at a time, outside the triangle: click a ball, click a ring, grab a ball.
+- A dot's profile shows the ring mix of its last 3 jobs, with the mood and the %.
 - Each tower shows, on its outside, how many people go there and how happy they are on average.
 - The VIP spawns at 90 seconds. The header counts down to it. It is gold, 2 to 5 times brighter, cannot be dragged, and its profile reads Alex Jenkins with every trait at max and a score of "must hire".
-- No legend and no CV link.
+- No legend and no CV link. The 3 hints in era 1 are the only how-to text.
 
 ## Eras
 
@@ -28,7 +31,7 @@ A portfolio demo of recommendation algorithms, told as a job market. Each dot is
 | The crowd | User-user collaborative filtering | Offer the tower that similar dots rated highest |
 | The gambler | Bandit: Gaussian exploration around the crowd's predictions | Draw a guess for each tower, offer the best guess |
 
-Each era runs for 60 seconds and starts with empty algorithm memory, so every era shows its own cold start.
+Each era runs for 36 seconds and starts with empty algorithm memory, so every era shows its own cold start.
 
 ## Decisions made during the build
 
@@ -36,15 +39,17 @@ Each era runs for 60 seconds and starts with empty algorithm memory, so every er
 - Colour encodes taste. A dot's core is what it wants. Its glow is the mix of the offer it got last.
 - A tower is drawn as a ring. Its 3 arcs show its mix.
 - The gambler uses the crowd's predictions as the centre of each guess. A bandit per dot with no shared knowledge scored about 5 points lower and looked like a worse crowd era.
-- The crowd and the gambler score about the same in 60 seconds. With 3 towers and exact ratings, collaborative filtering already reaches over 90% of the best possible score. Rating noise or more towers would separate them. Alex has not decided this.
+- The crowd and the gambler score about the same in 1 era. With 3 towers and exact ratings, collaborative filtering already reaches over 90% of the best possible score. Rating noise or more towers would separate them. Alex has not decided this.
 - A tower that changes its mix keeps its old ratings. This is the stale history lesson of the crowd era, as agreed in chat.
 - The best possible mark uses tastes and towers as they stand now, so it moves while a slider moves.
 - An era change sends dots with a pending offer back to the plaza, so an old offer does not teach the new algorithm.
 - A slow turnover replaces 1 dot every 1.5 seconds, so cold start stays visible in every era.
 - Dots walk back to a central plaza after each job. Dots give the VIP room.
 - The VIP is not hired. Every tower sends a gold pulse to it.
-- A hint line, "click a ring · drag a light", shows until the first click. Alex said no legend, so cut it if it reads as one.
-- The announcement lasts 4.5 seconds and the simulation waits for it, so no part of an era runs unseen. A click or Escape ends it early. A click on the current era's bar restarts the era and announces it again.
+- The simulation waits during an announcement, so no part of an era runs unseen. Enter, Space and Escape also continue. A click on the current era's bar restarts the era and announces it again.
+- The 4 era bars moved into the info panel. They are the only mouse and touch control for the eras, so they stay.
+- On a screen under 900 px wide the info panel starts closed, because it would cover the market.
+- Each hint shows for 8 seconds of the first 28. On a screen under 640 px wide the hints sit at the bottom, with no tail.
 - A tower's stats count the people whose last job was there, and the mean happiness of those jobs. The 3 towers then add up to the main score.
 - A tower's stats sit beyond its queue of applicants. On a screen under 640 px wide, the top tower's stats move to its right side, because the header is above it.
 - Static files only. No build step and no dependencies. `node --test` checks the simulation.

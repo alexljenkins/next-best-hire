@@ -18,8 +18,13 @@
     <section class="era">
       <p class="kicker" id="kicker"></p>
       <h1 id="title"></h1>
-      <p class="line" id="line"></p>
-      <nav class="pips" id="pips" aria-label="Eras"></nav>
+      <div class="info">
+        <details id="about">
+          <summary id="algorithm"></summary>
+          <dl id="facts"></dl>
+        </details>
+        <nav class="pips" id="pips" aria-label="Eras"></nav>
+      </div>
     </section>
 
     <section class="score">
@@ -38,9 +43,12 @@
     <h2 id="announceTitle"></h2>
     <p class="algorithm" id="announceAlgorithm"></p>
     <p class="detail" id="announceDetail"></p>
+    <button type="button" class="continue" id="continue">Click to continue</button>
   </section>
 
-  <p class="hint" id="hint">click a ring · drag a light</p>
+  <p class="tip side" id="tip0">Try clicking a flying ball to see their preferences.</p>
+  <p class="tip side" id="tip1">You can click the big circles and change their offers to increase possible happiness.</p>
+  <p class="tip below" id="tip2">Grab a flying ball to force them into a specific job.</p>
 
   <form class="panel offer" id="offer" hidden>
     <p class="kicker">Job offer</p>
@@ -60,7 +68,7 @@
       </div>
     </div>
     <div id="wants"></div>
-    <p class="jobs" id="jobs"></p>
+    <div class="jobs" id="jobs"></div>
   </aside>
 
   <script type="module" src="main.mjs"></script>

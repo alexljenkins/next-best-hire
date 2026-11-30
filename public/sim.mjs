@@ -3,7 +3,7 @@
 
 import { ERAS, learn, newMemory, overlap } from './algos.mjs';
 
-export const ERA_SECONDS = 60;
+export const ERA_SECONDS = 36;
 export const VIP_SECONDS = 90;
 export const VIP = { name: 'Alex Jenkins', taste: [100, 100, 100] };
 
@@ -174,7 +174,7 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
     const tower = sim.towers[person.tower];
     const rating = overlap(person.taste, tower.mix);
     person.happy = rating;
-    person.jobs = [{ tower: person.tower, rating }, ...person.jobs].slice(0, 4);
+    person.jobs = [{ tower: person.tower, rating, mix: [...tower.mix] }, ...person.jobs].slice(0, 3);
     learn(person.memory, person.tower, tower.mix, rating);
     tower.heat += 1;
     tower.pulse = 1;
