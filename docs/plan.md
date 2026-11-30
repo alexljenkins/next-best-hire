@@ -52,6 +52,7 @@ Each era runs for 36 seconds and starts with empty algorithm memory, so every er
 - Each hint shows for 8 seconds of the first 28. On a screen under 640 px wide the hints sit at the bottom, with no tail.
 - A tower's stats count the people whose last job was there, and the mean happiness of those jobs. The 3 towers then add up to the main score.
 - A tower's stats sit beyond its queue of applicants. On a screen under 640 px wide, the top tower's stats move to its right side, because the header is above it.
+- The site is its own Cloudflare Worker with static assets, on the custom domain recommend.superhumanthinking.com. It is not a folder in the superhumanthinking repo, so a deploy of 1 site cannot break the other.
 - Static files only. No build step and no dependencies. `node --test` checks the simulation.
 
 ## Limits of the simulation

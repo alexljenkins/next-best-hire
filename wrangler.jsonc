@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.129.1/config-schema.json",
+  "name": "next-best-hire",
+  "compatibility_date": "2026-09-08",
+  "routes": [
+    {
+      "pattern": "recommend.superhumanthinking.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public"
+  }
+}
