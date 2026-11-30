@@ -705,6 +705,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .profile.gold #ratingNote {
+  white-space: nowrap;
   color: var(--gold);
   font-weight: 600;
   letter-spacing: 0.14em;

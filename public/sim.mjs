@@ -5,7 +5,7 @@ import { ERAS, learn, newMemory, overlap } from './algos.mjs';
 
 export const ERA_SECONDS = 36;
 export const VIP_SECONDS = 90;
-export const VIP = { name: 'Alex Jenkins', taste: [100, 100, 100] };
+export const VIP = { name: 'Alex', taste: [100, 100, 100] };
 
 const JOB_SECONDS = 4.5;
 const HEAT_SECONDS = 12; // how long a hire keeps a tower popular

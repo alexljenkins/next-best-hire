@@ -19,7 +19,7 @@ A portfolio demo of recommendation algorithms, told as a job market. Each dot is
 - The first time era 1 runs, 3 soft hints show 1 at a time, outside the triangle: click a ball, click a ring, grab a ball.
 - A dot's profile shows the ring mix of its last 3 jobs, with the mood and the %.
 - Each tower shows, on its outside, how many people go there and how happy they are on average.
-- The VIP spawns at 90 seconds. The header counts down to it. It is gold, 2 to 5 times brighter, cannot be dragged, and its profile reads Alex Jenkins with every trait at max and a score of "must hire".
+- The VIP spawns at 90 seconds. The header counts down to it. It is gold, 2 to 5 times brighter, cannot be dragged, and its profile reads Alex with every trait at max and a score of "must hire".
 - No legend and no CV link. The 3 hints in era 1 are the only how-to text.
 
 ## Eras
@@ -39,7 +39,7 @@ Each era runs for 36 seconds and starts with empty algorithm memory, so every er
 - Colour encodes taste. A dot's core is what it wants. Its glow is the mix of the offer it got last.
 - A tower is drawn as a ring. Its 3 arcs show its mix.
 - The gambler uses the crowd's predictions as the centre of each guess. A bandit per dot with no shared knowledge scored about 5 points lower and looked like a worse crowd era.
-- The crowd and the gambler score about the same in 1 era. With 3 towers and exact ratings, collaborative filtering already reaches over 90% of the best possible score. Rating noise or more towers would separate them. Alex has not decided this.
+- The crowd and the gambler score about the same in 1 era. With 3 towers and exact ratings, collaborative filtering already reaches close to 90% of the best possible score. Rating noise or more towers would separate them. Alex has not decided this.
 - A tower that changes its mix keeps its old ratings. This is the stale history lesson of the crowd era, as agreed in chat.
 - The best possible mark uses tastes and towers as they stand now, so it moves while a slider moves.
 - An era change sends dots with a pending offer back to the plaza, so an old offer does not teach the new algorithm.
@@ -53,6 +53,15 @@ Each era runs for 36 seconds and starts with empty algorithm memory, so every er
 - A tower's stats count the people whose last job was there, and the mean happiness of those jobs. The 3 towers then add up to the main score.
 - A tower's stats sit beyond its queue of applicants. On a screen under 640 px wide, the top tower's stats move to its right side, because the header is above it.
 - Static files only. No build step and no dependencies. `node --test` checks the simulation.
+
+## Limits of the simulation
+
+- Popularity and content-based filtering never ask whether a person was happy. Both stay at the level of a random offer.
+- The content-based era gets a weak signal on purpose. People here accept every offer, so a hire says nothing about taste. Real shoppers can refuse, which makes a purchase a better signal than a hire is here. Collaborative filtering gets the true happiness ratings, so the 2 eras do not compete on equal data.
+- The bandit is in the style of Thompson sampling, and it is not a full one. Ratings here are exact, so it keeps no posterior over rewards. The width of a guess depends only on how recently the person visited that tower.
+- The bandit does not beat collaborative filtering here. With 3 towers and exact ratings there is little left to explore, and each test offer costs happiness. Over 5 minutes the bandit holds about 2 points more, because nobody in the crowd era re-tests a tower they left.
+- Taste moves 10 to 20 points after every hire, so every algorithm chases a moving target and none reaches the best possible mark.
+- Measured over 1 era of 36 seconds: popular about 33%, type about 34%, crowd about 57%, gambler about 54%, best possible about 65%.
 
 ## Files
 

@@ -155,7 +155,7 @@ test('eras advance by themselves and the VIP arrives on time', () => {
   run(VIP_SECONDS - ERA_SECONDS - 2);
   assert.equal(sim.vip, null);
   run(2);
-  assert.equal(sim.vip.name, 'Alex Jenkins');
+  assert.equal(sim.vip.name, 'Alex');
 });
 
 test('the 3 tower stats add up to the main score', () => {

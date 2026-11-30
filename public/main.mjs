@@ -178,7 +178,7 @@ function drawProfile() {
   const isVip = person === sim.vip, panel = $('profile');
   const rating = isVip ? '∞' : person.happy === null ? '–' : `${person.happy}%`;
   const note = isVip ? 'must hire' : person.happy === null ? 'no job yet' : `last job ${mood(person.happy)}`;
-  const status = isVip ? 'wanted by every tower' : person.explore && person.state === 'seek' ? 'trying something new' : STATUS[person.state];
+  const status = isVip ? 'wanted by everyone' : person.explore && person.state === 'seek' ? 'trying something new' : STATUS[person.state];
   const jobs = isVip ? '' : person.jobs.map(jobRing).join('');
   const text = [person.name, rating, note, status, jobs, person.taste].join('|');
   if (text !== profileText) {
