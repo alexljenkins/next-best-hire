@@ -2,7 +2,7 @@
 
 A job market made of light. 4 recommendation algorithms take turns at running it, and you watch who ends up happy.
 
-![The era of the crowd, with the gold VIP in the market](docs/market.jpg)
+![The era of the crowd](docs/market.jpg)
 
 Each light is a person who wants a job. Each ring is a job offer. Colour is what a person wants and what a job gives. Green is pay, blue is freedom, rose is purpose. An algorithm decides which job each person hears about next.
 
@@ -44,9 +44,7 @@ The last era is a first step that way, because it is the crowd and the gambler t
 - Click a ring and move its sliders to change the job offer. The best possible mark moves with you.
 - Drag a light onto a ring to give that person a job by hand.
 - Click a bar in the panel, or press the arrow keys, to change era.
-- Wait 90 seconds for the gold light. Every job wants that one.
-
-![The gold light](docs/vip.jpg)
+- Stay for 90 seconds. Someone arrives.
 
 ## Run it
 
