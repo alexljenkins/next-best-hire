@@ -1,0 +1,10 @@
+{
+  "name": "next-best-hire",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8788 --directory public",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

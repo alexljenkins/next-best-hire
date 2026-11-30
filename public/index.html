@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Four recommendation algorithms run a job market of lights. Change the jobs, move the people, watch who ends up happy.">
+  <title>Next Best Hire</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffcf5a'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/InstrumentSerif-Italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="trails" aria-hidden="true"></canvas>
+  <canvas id="stage" aria-label="A job market of lights. Each light is a person. Each ring is a job offer."></canvas>
+
+  <header class="hud">
+    <section class="era">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <div class="info">
+        <details id="about">
+          <summary id="algorithm"></summary>
+          <dl id="facts"></dl>
+        </details>
+        <nav class="pips" id="pips" aria-label="Eras"></nav>
+      </div>
+    </section>
+
+    <section class="score">
+      <p class="kicker">Happiness</p>
+      <p class="number"><span id="happy">0</span><small>%</small></p>
+      <div class="bar">
+        <i class="fill" id="fill"></i>
+        <i class="best" id="best"><span>best possible <b id="bestValue">0</b>%</span></i>
+      </div>
+      <p class="vip" id="vip"><i></i><span id="vipText"></span></p>
+    </section>
+  </header>
+
+  <section class="announce" id="announce" aria-live="polite">
+    <p class="kicker" id="announceKicker"></p>
+    <h2 id="announceTitle"></h2>
+    <p class="algorithm" id="announceAlgorithm"></p>
+    <p class="detail" id="announceDetail"></p>
+    <button type="button" class="continue" id="continue">Click to continue</button>
+  </section>
+
+  <p class="tip side" id="tip0">Try clicking a flying ball to see their preferences.</p>
+  <p class="tip side" id="tip1">You can click the big circles and change their offers to increase possible happiness.</p>
+  <p class="tip below" id="tip2">Grab a flying ball to force them into a specific job.</p>
+
+  <form class="panel offer" id="offer" hidden>
+    <p class="kicker">Job offer</p>
+    <div id="sliders"></div>
+    <button type="submit">OK</button>
+  </form>
+
+  <aside class="panel profile" id="profile" hidden>
+    <div class="who">
+      <div>
+        <h2 id="name"></h2>
+        <p class="status" id="status"></p>
+      </div>
+      <div class="rating">
+        <p id="rating"></p>
+        <p class="status" id="ratingNote"></p>
+      </div>
+    </div>
+    <div id="wants"></div>
+    <div class="jobs" id="jobs"></div>
+  </aside>
+
+  <script type="module" src="main.mjs"></script>
+</body>
+</html>
