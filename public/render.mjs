@@ -12,19 +12,18 @@ const MAX_BUBBLES = 16;
 
 const css = (rgb, alpha = 1) => `rgba(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0},${alpha})`;
 
-function blend(weights, colors, power) {
+// A mix becomes 1 colour. The largest trait leads, and the result keeps full brightness.
+export function mixColor(mix) {
   let r = 0, g = 0, b = 0;
   for (let i = 0; i < 3; i++) {
-    const weight = weights[i] ** power;
-    r += weight * colors[i][0];
-    g += weight * colors[i][1];
-    b += weight * colors[i][2];
+    const weight = (mix[i] / 100) ** 1.5;
+    r += weight * TRAIT_RGB[i][0];
+    g += weight * TRAIT_RGB[i][1];
+    b += weight * TRAIT_RGB[i][2];
   }
   const scale = 255 / (Math.max(r, g, b) || 1);
   return [r * scale, g * scale, b * scale];
 }
-
-export const mixColor = mix => blend(mix.map(value => value / 100), TRAIT_RGB, 1.5);
 export const mood = rating => rating >= 80 ? '😍' : rating >= 60 ? '😊' : rating >= 40 ? '😐' : rating >= 20 ? '😕' : '😭';
 
 export function createRenderer(trailsCanvas, stageCanvas) {
@@ -87,7 +86,7 @@ export function createRenderer(trailsCanvas, stageCanvas) {
     }
   }
 
-  function drawTrails(sim, towerColors) {
+  function drawTrails(sim) {
     trails.globalCompositeOperation = 'destination-out';
     trails.globalAlpha = 1;
     trails.fillStyle = 'rgba(0,0,0,0.2)';
@@ -95,7 +94,7 @@ export function createRenderer(trailsCanvas, stageCanvas) {
     trails.globalCompositeOperation = 'lighter';
     const unit = sim.unit;
     for (const person of sim.people) {
-      const offered = person.offer ? blend(person.offer, towerColors, 1) : UNKNOWN;
+      const offered = person.offer ? mixColor(person.offer) : UNKNOWN;
       const arrive = Math.min(1, person.age / 1.2);
       const inside = person.state === 'job';
       const strength = (person.offer ? 0.5 : 0.22) * (inside ? 0.45 : 1) * arrive;
@@ -292,7 +291,7 @@ export function createRenderer(trailsCanvas, stageCanvas) {
     clock += dt;
     take(sim.events.splice(0), sim);
     const towerColors = sim.towers.map(tower => mixColor(tower.mix));
-    drawTrails(sim, towerColors);
+    drawTrails(sim);
     stage.globalAlpha = 1;
     stage.globalCompositeOperation = 'source-over';
     stage.clearRect(0, 0, width, height);

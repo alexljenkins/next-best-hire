@@ -8,7 +8,8 @@ const STEP = 1 / 60;
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 
-const seed = Number(new URLSearchParams(location.search).get('seed')) || Math.floor(Math.random() * 2 ** 31);
+const given = new URLSearchParams(location.search).get('seed');
+const seed = given === null ? Math.floor(Math.random() * 2 ** 31) : Number(given) || 0;
 const sim = createSim({
   seed,
   width: innerWidth,
@@ -22,6 +23,7 @@ renderer.resize(innerWidth, innerHeight);
 const ui = { hover: null, selected: null, held: null, hotTower: -1 };
 const pointer = { x: 0, y: 0 };
 let pending = null; // a press on a person that is not yet a click or a drag
+let finger = null; // the pointer that pressed first. Other fingers are ignored until it lifts
 let openTower = -1;
 let shownEra = -1;
 const shown = { happy: 0, best: 0 };
@@ -54,7 +56,6 @@ function drawHeader(dt) {
   $('happy').textContent = Math.round(shown.happy);
   $('fill').style.width = `${shown.happy}%`;
   $('best').style.left = `${shown.best}%`;
-  $('best').style.opacity = scores.best ? 1 : 0;
   $('bestValue').textContent = Math.round(shown.best);
 
   const left = Math.max(0, Math.ceil(VIP_SECONDS - sim.time));
@@ -182,6 +183,8 @@ function point(event) {
 }
 
 stage.addEventListener('pointerdown', event => {
+  if (finger !== null) return;
+  finger = event.pointerId;
   point(event);
   closeOffer();
   stage.setPointerCapture(event.pointerId);
@@ -193,6 +196,7 @@ stage.addEventListener('pointerdown', event => {
 });
 
 stage.addEventListener('pointermove', event => {
+  if (finger !== null && event.pointerId !== finger) return;
   point(event);
   const slop = event.pointerType === 'touch' ? 12 : 5; // a finger wobbles more than a mouse
   if (pending && !ui.held && pending.person !== sim.vip
@@ -207,7 +211,10 @@ stage.addEventListener('pointermove', event => {
   stage.style.cursor = ui.hotTower >= 0 ? 'pointer' : ui.hover === sim.vip && ui.hover ? 'pointer' : ui.hover ? 'grab' : 'default';
 });
 
-function release(clicked) {
+function release(event, clicked) {
+  if (event.pointerId !== finger) return;
+  finger = null;
+  point(event);
   if (ui.held) {
     ui.held.x = pointer.x;
     ui.held.y = pointer.y;
@@ -220,8 +227,8 @@ function release(clicked) {
   stage.style.cursor = 'default';
 }
 
-stage.addEventListener('pointerup', () => release(true));
-stage.addEventListener('pointercancel', () => release(false));
+stage.addEventListener('pointerup', event => release(event, true));
+stage.addEventListener('pointercancel', event => release(event, false));
 stage.addEventListener('pointerleave', () => { ui.hover = null; ui.hotTower = -1; });
 
 addEventListener('keydown', event => {

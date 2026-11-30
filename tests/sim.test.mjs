@@ -133,7 +133,17 @@ test('an era change clears what the algorithm knows and keeps what people feel',
   const before = sim.scores().happy;
   sim.setEra(2);
   assert.ok(sim.people.every(person => person.memory.profile === null && person.offer === null));
+  assert.ok(sim.people.every(person => person.state !== 'seek' && person.state !== 'crowd'), 'no old offer is pending');
   assert.equal(sim.scores().happy, before);
+});
+
+test('the best possible mark follows the towers as they stand now', () => {
+  const sim = createSim({ seed: 8 });
+  const pay = sim.people.reduce((total, person) => total + person.taste[0], 0) / sim.people.length;
+  assert.ok(sim.scores().best > pay + 10);
+  sim.setMix(1, 0, 100);
+  sim.setMix(2, 0, 100);
+  assert.equal(sim.scores().best, pay);
 });
 
 test('eras advance by themselves and the VIP arrives on time', () => {

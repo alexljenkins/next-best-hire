@@ -32,11 +32,6 @@ export function learn(memory, tower, mix, rating) {
   memory.visits[tower] += 1;
 }
 
-const share = scores => {
-  const total = scores[0] + scores[1] + scores[2];
-  return total > 0 ? scores.map(score => score / total) : [1 / 3, 1 / 3, 1 / 3];
-};
-const sharpen = scores => share(scores.map(score => Math.max(score, 0) ** 3));
 const anyTower = rng => Math.floor(rng() * 3);
 
 function best(scores, rng) {
@@ -46,7 +41,7 @@ function best(scores, rng) {
 }
 
 function sample(weights, rng) {
-  const roll = rng();
+  const roll = rng() * (weights[0] + weights[1] + weights[2]);
   return roll < weights[0] ? 0 : roll < weights[0] + weights[1] ? 1 : 2;
 }
 
@@ -54,19 +49,19 @@ function gauss(rng) {
   return Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
 }
 
-// Popularity: offer what most people chose lately. It ignores the person.
+// Popularity: favour what most people chose lately. It ignores the person.
+// The pick is a weighted draw, so a trailing tower can still win. It rarely does.
 function popular(_person, { towers }, rng) {
-  const weights = share(towers.map(tower => (tower.heat + POPULAR_START) ** POPULAR_POWER));
-  return { pick: sample(weights, rng), weights };
+  return { pick: sample(towers.map(tower => (tower.heat + POPULAR_START) ** POPULAR_POWER), rng) };
 }
 
 // Content-based, implicit feedback: a job taken counts as a job liked.
 // It reads the towers' mixes, and it never asks whether the person was happy.
+// People here accept every offer, so a hire says nothing about taste. That is the trap.
 function type(person, { towers }, rng) {
   const { profile } = person.memory;
-  if (!profile) return { pick: anyTower(rng), weights: null };
-  const alike = towers.map(tower => overlap(profile, tower.mix));
-  return { pick: best(alike, rng), weights: sharpen(alike) };
+  if (!profile) return { pick: anyTower(rng) };
+  return { pick: best(towers.map(tower => overlap(profile, tower.mix)), rng) };
 }
 
 // User-user collaborative filtering: predict a rating from people who rated like you.
@@ -98,21 +93,23 @@ export function predict(person, people) {
 }
 
 function crowd(person, { people }, rng) {
-  if (person.memory.ratings.every(rating => rating === null)) return { pick: anyTower(rng), weights: null };
-  const predicted = predict(person, people);
-  return { pick: best(predicted, rng), weights: sharpen(predicted) };
+  if (person.memory.ratings.every(rating => rating === null)) return { pick: anyTower(rng) };
+  return { pick: best(predict(person, people), rng) };
 }
 
-// Thompson sampling on top of the crowd: draw a guess per tower, offer the best guess.
-// The crowd sets the centre of each guess. Few own visits make the guess wide,
+// Bandit: Gaussian exploration around the crowd's predictions, in the style of Thompson sampling.
+// Draw a guess per tower from a bell curve and offer the best guess.
+// The crowd sets the centre of each curve. Few recent visits make the curve wide,
 // so unknown and long-forgotten towers still get tried.
+// It is not a full Thompson sampler: ratings here are exact, so it keeps no posterior over rewards.
+// The doubt it models is staleness, not noise.
 function gambler(person, { people }, rng) {
   const { ratings, visits } = person.memory;
-  if (ratings.every(rating => rating === null)) return { pick: anyTower(rng), weights: null };
+  if (ratings.every(rating => rating === null)) return { pick: anyTower(rng) };
   const known = predict(person, people);
   const guess = known.map((rating, i) => rating + GAMBLE / Math.sqrt(visits[i] + 0.25) * gauss(rng));
   const pick = best(guess, rng);
-  return { pick, weights: sharpen(known), explore: known[pick] < Math.max(...known) };
+  return { pick, explore: known[pick] < Math.max(...known) };
 }
 
 export const ERAS = [

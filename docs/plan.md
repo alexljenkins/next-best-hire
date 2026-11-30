@@ -21,20 +21,23 @@ A portfolio demo of recommendation algorithms, told as a job market. Each dot is
 
 | Era | Algorithm | Rule |
 |---|---|---|
-| The popular | Popularity | Offer the tower with the most recent hires |
+| The popular | Popularity | Favour the towers with the most recent hires, by a weighted draw |
 | The type | Content-based, implicit feedback | Offer the tower most like the jobs the dot already took |
 | The crowd | User-user collaborative filtering | Offer the tower that similar dots rated highest |
-| The gambler | Thompson sampling on top of the crowd | Sample a guess for each tower, offer the best guess |
+| The gambler | Bandit: Gaussian exploration around the crowd's predictions | Draw a guess for each tower, offer the best guess |
 
 Each era runs for 60 seconds and starts with empty algorithm memory, so every era shows its own cold start.
 
 ## Decisions made during the build
 
 - Cut matrix factorization, graph walk, two-tower and diversity re-rank. With 3 towers they look the same as the crowd era.
-- Colour encodes taste. A dot's core is what it wants. Its glow is what the algorithm offered it last.
+- Colour encodes taste. A dot's core is what it wants. Its glow is the mix of the offer it got last.
 - A tower is drawn as a ring. Its 3 arcs show its mix.
 - The gambler uses the crowd's predictions as the centre of each guess. A bandit per dot with no shared knowledge scored about 5 points lower and looked like a worse crowd era.
-- The crowd and the gambler score about the same in 60 seconds. With 3 towers and exact ratings, collaborative filtering already reaches about 94% of the best possible score. Rating noise or more towers would separate them. Alex has not decided this.
+- The crowd and the gambler score about the same in 60 seconds. With 3 towers and exact ratings, collaborative filtering already reaches over 90% of the best possible score. Rating noise or more towers would separate them. Alex has not decided this.
+- A tower that changes its mix keeps its old ratings. This is the stale history lesson of the crowd era, as agreed in chat.
+- The best possible mark uses tastes and towers as they stand now, so it moves while a slider moves.
+- An era change sends dots with a pending offer back to the plaza, so an old offer does not teach the new algorithm.
 - A slow turnover replaces 1 dot every 1.5 seconds, so cold start stays visible in every era.
 - Dots walk back to a central plaza after each job. Dots give the VIP room.
 - The VIP is not hired. Every tower sends a gold pulse to it.

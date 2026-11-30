@@ -121,7 +121,7 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
       vx: 0, vy: 0, heading: between(0, Math.PI * 2), orbit: between(0, Math.PI * 2), spread: rng(),
       state: 'roam', timer: between(0.3, 3.5), tower: -1,
       memory: newMemory(), offer: null, explore: false,
-      happy: null, best: null, jobs: [], drift: 0, age: 0,
+      happy: null, jobs: [], drift: 0, age: 0,
     });
   }
 
@@ -133,6 +133,11 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
       person.memory = newMemory();
       person.offer = null;
       person.explore = false;
+      // An offer from the old algorithm must not teach the new one.
+      if (person.state === 'seek' || person.state === 'crowd') {
+        person.state = 'roam';
+        person.timer = between(0.3, 2.6);
+      }
     }
     emit({ type: 'era', era: sim.era });
   }
@@ -169,7 +174,6 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
     const tower = sim.towers[person.tower];
     const rating = overlap(person.taste, tower.mix);
     person.happy = rating;
-    person.best = Math.max(...sim.towers.map(other => overlap(person.taste, other.mix)));
     person.jobs = [{ tower: person.tower, rating }, ...person.jobs].slice(0, 4);
     learn(person.memory, person.tower, tower.mix, rating);
     tower.heat += 1;
@@ -253,7 +257,7 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
         if (person.timer <= 0) {
           const offer = ERAS[sim.era].offer(person, sim, rng);
           person.tower = offer.pick;
-          person.offer = offer.weights;
+          person.offer = [...sim.towers[offer.pick].mix];
           person.explore = Boolean(offer.explore);
           person.state = 'seek';
           emit({ type: 'offer', person, tower: offer.pick, explore: person.explore });
@@ -304,15 +308,15 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
     }
   }
 
-  // Happiness is each person's last job. Best is the top tower for that person at that hire.
+  // Happiness is each person's last job. Best is every person at their top tower, as tastes and towers stand now.
   function scores() {
-    let happy = 0, best = 0, counted = 0;
+    let happy = 0, hired = 0, best = 0;
     for (const person of sim.people) {
+      best += Math.max(...sim.towers.map(tower => overlap(person.taste, tower.mix)));
       if (person.happy === null) continue;
       happy += person.happy;
-      best += person.best;
-      counted += 1;
+      hired += 1;
     }
-    return counted ? { happy: happy / counted, best: best / counted } : { happy: 0, best: 0 };
+    return { happy: hired ? happy / hired : 0, best: best / sim.people.length };
   }
 }
