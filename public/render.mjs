@@ -25,8 +25,7 @@ function blend(weights, colors, power) {
 }
 
 export const mixColor = mix => blend(mix.map(value => value / 100), TRAIT_RGB, 1.5);
-const mood = rating => rating >= 80 ? '😍' : rating >= 60 ? '😊' : rating >= 40 ? '😐' : rating >= 20 ? '😕' : '😭';
-export { mood };
+export const mood = rating => rating >= 80 ? '😍' : rating >= 60 ? '😊' : rating >= 40 ? '😐' : rating >= 20 ? '😕' : '😭';
 
 export function createRenderer(trailsCanvas, stageCanvas) {
   const trails = trailsCanvas.getContext('2d');
@@ -48,7 +47,7 @@ export function createRenderer(trailsCanvas, stageCanvas) {
 
   // One soft light per colour, drawn once and reused.
   function glow(rgb) {
-    const key = (rgb[0] >> 4) << 8 | (rgb[1] >> 4) << 4 | rgb[2] >> 4;
+    const key = (rgb[0] >> 5) << 6 | (rgb[1] >> 5) << 3 | rgb[2] >> 5;
     let sprite = sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas');

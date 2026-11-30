@@ -194,8 +194,9 @@ stage.addEventListener('pointerdown', event => {
 
 stage.addEventListener('pointermove', event => {
   point(event);
+  const slop = event.pointerType === 'touch' ? 12 : 5; // a finger wobbles more than a mouse
   if (pending && !ui.held && pending.person !== sim.vip
-    && Math.hypot(pointer.x - pending.x, pointer.y - pending.y) > 5) {
+    && Math.hypot(pointer.x - pending.x, pointer.y - pending.y) > slop) {
     ui.held = pending.person;
     sim.grab(ui.held);
     learned();
@@ -206,7 +207,7 @@ stage.addEventListener('pointermove', event => {
   stage.style.cursor = ui.hotTower >= 0 ? 'pointer' : ui.hover === sim.vip && ui.hover ? 'pointer' : ui.hover ? 'grab' : 'default';
 });
 
-function release(event, clicked) {
+function release(clicked) {
   if (ui.held) {
     ui.held.x = pointer.x;
     ui.held.y = pointer.y;
@@ -219,8 +220,8 @@ function release(event, clicked) {
   stage.style.cursor = 'default';
 }
 
-stage.addEventListener('pointerup', event => release(event, true));
-stage.addEventListener('pointercancel', event => release(event, false));
+stage.addEventListener('pointerup', () => release(true));
+stage.addEventListener('pointercancel', () => release(false));
 stage.addEventListener('pointerleave', () => { ui.hover = null; ui.hotTower = -1; });
 
 addEventListener('keydown', event => {

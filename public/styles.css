@@ -86,7 +86,7 @@ h2 {
 }
 
 .era {
-  max-width: min(30rem, 46vw);
+  max-width: min(30rem, 40vw);
 }
 
 .era h1 {
@@ -131,6 +131,7 @@ h2 {
 }
 
 .pips button {
+  position: relative;
   width: 46px;
   height: 22px;
   padding: 0;
@@ -145,10 +146,6 @@ h2 {
   height: 2px;
   border-radius: 2px;
   content: "";
-}
-
-.pips button {
-  position: relative;
 }
 
 .pips button::before {

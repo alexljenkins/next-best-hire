@@ -106,6 +106,10 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
       body.x *= sx;
       body.y *= sy;
     }
+    for (const person of sim.people) {
+      person.homeX *= sx;
+      person.homeY *= sy;
+    }
   }
 
   function spawn(person) {
@@ -284,8 +288,8 @@ export function createSim({ seed = 7, count = 260, width = 1280, height = 720 } 
     turnover += dt;
     if (turnover >= TURNOVER_SECONDS) {
       turnover = 0;
-      const person = sim.people[Math.floor(rng() * sim.people.length)];
-      if (person.state === 'roam' && person !== sim.pinned) spawn(person);
+      const idle = sim.people.filter(person => person.state === 'roam' && person !== sim.pinned);
+      if (idle.length) spawn(idle[Math.floor(rng() * idle.length)]);
     }
 
     if (!sim.vip && sim.time >= VIP_SECONDS) {
