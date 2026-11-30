@@ -2,6 +2,8 @@
 
 A job market made of light. 4 recommendation algorithms take turns at running it, and you watch who ends up happy.
 
+**Play it at [recommend.superhumanthinking.com](https://recommend.superhumanthinking.com).**
+
 ![The era of the crowd](docs/market.jpg)
 
 Each light is a person who wants a job. Each ring is a job offer. Colour is what a person wants and what a job gives. Green is pay, blue is freedom, rose is purpose. An algorithm decides which job each person hears about next.
